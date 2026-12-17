@@ -1,0 +1,41 @@
+=======================================================================
+HƯỚNG DẪN ĐẨY CODE LÊN GITHUB — THÀNH VIÊN 5/5
+Thành viên : Lê Văn Bình — MSSV: 3120224012
+Nhánh Git  : binh/docs-release-notes
+=======================================================================
+
+DANH SÁCH FILE PHẦN CỦA BẠN (11 file trong thư mục files_to_copy/):
+  - README.md
+  - RELEASE_NOTES.md
+  - docs/02_RR7_Bao_Cao_Cuoi_Ky.docx
+  - docs/REQUIREMENT_AND_DESIGN.md
+  - docs/DEMO_AND_QA_GUIDE.md
+  - docs/PHAN_CONG_GIT.md
+  - docs/images/hinh_2.6.png
+  - docs/images/jest_coverage_result.png
+  - docs/images/logo_ued.jpeg
+  - docs/images/quy_trinh_rr7.png
+  - docs/images/ảnh workbench.png
+
+CÁC BƯỚC THỰC HIỆN (Làm sau khi Trưởng nhóm đã đẩy khung lên main):
+1. Chấp nhận lời mời Collaborator từ Trưởng nhóm (Bùi Xuân Khánh) trên GitHub.
+2. Mở PowerShell / Terminal, clone repo của nhóm và tạo nhánh riêng của bạn:
+
+   git clone <LINK_REPO_GITHUB>
+   cd <TEN_THU_MUC_REPO>
+   git checkout -b binh/docs-release-notes
+
+3. Giải nén file .zip này, mở thư mục "files_to_copy", COPY TOÀN BỘ
+   file và thư mục con bên trong "files_to_copy" dán vào thư mục repo vừa clone
+   (giữ đúng cấu trúc thư mục src/, tests/, docs/ — KHÔNG copy file HUONG_DAN_DAY_GITHUB.txt này vào repo).
+
+4. Quay lại PowerShell chạy các lệnh sau để đẩy lên GitHub:
+
+   git status
+   git add .
+   git commit -m "docs(rr7): add final report docx, requirement & design, release notes, demo guide and diagrams"
+   git push -u origin binh/docs-release-notes
+
+5. Lên trang GitHub của repo -> bấm nút màu xanh "Compare & pull request"
+   -> chọn base: main <- compare: binh/docs-release-notes -> bấm "Create pull request"
+   -> báo Trưởng nhóm vào bấm Merge là hoàn thành 100% phần của bạn!
