@@ -1,0 +1,25 @@
+{
+  "name": "homerent-rr7-customer-support",
+  "version": "1.0.0",
+  "description": "HomeRent System - Module RR7: Chăm sóc khách hàng & Quản lý sự cố toàn diện (Nhóm 02 - 24CNTT3)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest --verbose",
+    "test:coverage": "jest --coverage --verbose",
+    "test:watch": "jest --watch"
+  },
+  "keywords": [
+    "homerent",
+    "rr7",
+    "customer-support",
+    "unit-test",
+    "jest",
+    "software-engineering"
+  ],
+  "author": "Nhóm 02 - Lớp 24CNTT3 - ĐHSP Đà Nẵng",
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
