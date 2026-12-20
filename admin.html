@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeRent - Trung Tâm Điều Hành &amp; Giám Sát Toàn Diện (Super Admin View)</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #ef4444;
+      --accent-purple: #7c3aed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: #f1f5f9; color: var(--text-main); padding: 24px 16px; line-height: 1.5; padding-bottom: 100px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      background: #ffffff;
+      padding: 18px 24px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 1px solid var(--border);
+    }
+    .nav-back { font-size: 12px; color: var(--primary); text-decoration: none; font-weight: 600; display: inline-block; margin-bottom: 4px; }
+    .nav-back:hover { text-decoration: underline; }
+    .header-info h1 { font-size: 20px; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+    .header-info p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+    .admin-badge {
+      background: #fee2e2; color: #991b1b; padding: 6px 14px; border-radius: 20px;
+      font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; border: 1px solid #fecaca;
+    }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px; }
+    @media (max-width: 960px) { .metrics-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 580px) { .metrics-grid { grid-template-columns: 1fr 1fr; } }
+
+    .metric-card {
+      background: #ffffff; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: relative; overflow: hidden;
+    }
+    .metric-card::before { content: ""; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+    .metric-total::before { background: var(--accent-purple); }
+    .metric-pending::before { background: var(--warning); }
+    .metric-prog::before { background: var(--primary); }
+    .metric-done::before { background: var(--success); }
+    .metric-rating::before { background: #eab308; }
+
+    .metric-title { font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .metric-num { font-size: 26px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .metric-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .filter-panel {
+      background: #ffffff; padding: 16px 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid var(--border);
+      display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: center;
+    }
+    @media (max-width: 850px) { .filter-panel { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 550px) { .filter-panel { grid-template-columns: 1fr; } }
+
+    .filter-panel input, .filter-panel select {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 13px; outline: none; background: #f8fafc;
+    }
+    .filter-panel input:focus, .filter-panel select:focus { border-color: var(--primary); background: #fff; }
+    .btn-reset { background: #e2e8f0; color: #334155; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn-reset:hover { background: #cbd5e1; }
+
+    .ticket-list { display: flex; flex-direction: column; gap: 14px; }
+    .admin-ticket-card { background: #ffffff; border: 1.5px solid var(--border); border-radius: 12px; padding: 18px 20px; position: relative; }
+    .admin-ticket-card.unread-border { border-color: #3b82f6; background: #fafcff; }
+    .card-badge-unread { position: absolute; top: -8px; right: 18px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 12px; }
+
+    .ticket-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .ticket-title { font-size: 15.5px; font-weight: 700; color: #0f172a; }
+    .ticket-meta { font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px; }
+    .ticket-desc { font-size: 13.5px; color: #334155; margin-bottom: 14px; }
+
+    .status-pill { padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; }
+    .status-pending { background: #fef3c7; color: var(--warning); border: 1px solid #fde68a; }
+    .status-in_progress { background: #e0f2fe; color: var(--primary); border: 1px solid #bae6fd; }
+    .status-resolved { background: #dcfce7; color: var(--success); border: 1px solid #bbf7d0; }
+    .status-closed { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
+
+    .ticket-actions-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 12px; }
+    .btn-chat-trigger { background: #f1f5f9; color: var(--primary); border: 1px solid #cbd5e1; padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .admin-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .admin-controls select { padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 600; background: #fff; }
+    .btn-save-status { background: #0f172a; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-del-ticket { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    .chat-widget-btn {
+      position: fixed; bottom: 24px; right: 24px; width: 60px; height: 60px; border-radius: 50%;
+      background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3); cursor: pointer; z-index: 999;
+    }
+    .chat-widget-btn svg { width: 30px; height: 30px; fill: white; }
+    .widget-badge { position: absolute; top: -3px; right: -3px; background: var(--danger); color: white; font-size: 11px; font-weight: bold; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+
+    .mini-chat-popup {
+      position: fixed; bottom: 96px; right: 24px; width: 380px; height: 560px; background: #111827; color: #f3f4f6;
+      border-radius: 16px; box-shadow: 0 16px 36px rgba(0,0,0,0.45); border: 1px solid #374151; z-index: 1000;
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .mini-chat-header { background: #1f2937; padding: 14px 18px; font-size: 14.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #374151; }
+    .back-btn { cursor: pointer; font-size: 16px; margin-right: 8px; }
+    .mini-chat-close { cursor: pointer; font-size: 18px; color: #9ca3af; }
+    .user-list-vertical { flex: 1; overflow-y: auto; padding: 6px 0; display: flex; flex-direction: column; }
+    .user-row { display: flex; align-items: center; padding: 12px 16px; cursor: pointer; gap: 12px; border-bottom: 1px solid rgba(55, 65, 81, 0.4); }
+    .user-row:hover { background: #1f2937; }
+    .avatar-wrap { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+    .avatar-img { width: 44px; height: 44px; border-radius: 50%; background: #374151; color: #60a5fa; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+    .online-dot { position: absolute; bottom: 1px; right: 1px; width: 10px; height: 10px; background: #22c55e; border: 2px solid #111827; border-radius: 50%; }
+    .user-info { flex: 1; min-width: 0; }
+    .user-name-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+    .user-name { font-size: 13.5px; font-weight: 600; color: #f9fafb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msg-preview { font-size: 12px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .chat-view { flex: 1; display: none; flex-direction: column; height: 100%; }
+    .chat-messages-container { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #111827; }
+    .chat-bubble { max-width: 82%; padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; word-break: break-word; }
+    .chat-bubble.manager { align-self: flex-end; background: var(--primary); color: #ffffff; }
+    .chat-bubble.renter { align-self: flex-start; background: #1f2937; color: #f3f4f6; border: 1px solid #374151; }
+    .chat-sender { font-size: 10px; font-weight: bold; opacity: 0.75; margin-bottom: 2px; }
+    .chat-input-bar { padding: 10px 14px; border-top: 1px solid #374151; background: #1f2937; display: flex; gap: 8px; }
+    .chat-input-bar input { flex: 1; padding: 8px 12px; border: 1px solid #4b5563; border-radius: 8px; font-size: 13px; background: #111827; color: #fff; outline: none; }
+    .chat-input-bar button { background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-info">
+      <a href="index.html" class="nav-back">← Đổi vai trò / Trang đăng nhập</a>
+      <button type="button" onclick="handleLogout()" style="margin-left:10px; padding:3px 10px; font-size:11.5px; background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; border-radius:6px; cursor:pointer;">Đăng xuất</button>
+      <h1>🛡️ HomeRent - Trung Tâm Điều Hành &amp; Giám Sát (RR7)</h1>
+      <p>Bảng điều khiển Super Admin: KPI vận hành, lọc đa tiêu chí, Audit Log hội thoại và can thiệp quản trị</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <button class="btn-reset" onclick="handleResetDemoData()" title="Khôi phục 5 phiếu mẫu chuẩn đồng bộ cả máy và Cloud">🔄 Khôi phục dữ liệu mẫu</button>
+      <div class="admin-badge">
+        <span>●</span> Toàn quyền Quản Trị Hệ Thống (Super Admin)
+      </div>
+    </div>
+  </header>
+
+  <div class="metrics-grid">
+    <div class="metric-card metric-total">
+      <div class="metric-title">Tổng số khiếu nại</div>
+      <div class="metric-num" id="metricTotal">0</div>
+      <div class="metric-desc" id="metricRate">Tỷ lệ hoàn tất: 0%</div>
+    </div>
+    <div class="metric-card metric-pending">
+      <div class="metric-title">Chờ tiếp nhận</div>
+      <div class="metric-num" id="metricPending" style="color: var(--warning);">0</div>
+      <div class="metric-desc">Cần phân công kỹ thuật</div>
+    </div>
+    <div class="metric-card metric-prog">
+      <div class="metric-title">Đang xử lý</div>
+      <div class="metric-num" id="metricProg" style="color: var(--primary);">0</div>
+      <div class="metric-desc">Kỹ thuật đang kiểm tra</div>
+    </div>
+    <div class="metric-card metric-done">
+      <div class="metric-title">Hoàn tất / Đóng</div>
+      <div class="metric-num" id="metricDone" style="color: var(--success);">0</div>
+      <div class="metric-desc" id="metricClosedDesc">Đã đóng: 0</div>
+    </div>
+    <div class="metric-card metric-rating">
+      <div class="metric-title">Đánh giá TB</div>
+      <div class="metric-num" id="metricRating" style="color: #ca8a04;">0 ★</div>
+      <div class="metric-desc" id="metricRatedCount">0 lượt đánh giá</div>
+    </div>
+  </div>
+
+  <div style="background:#fff; padding:14px 18px; border-radius:12px; border:1px solid var(--border); margin-bottom:20px;">
+    <div style="font-size:12.5px; font-weight:700; color:#334155; text-transform:uppercase; margin-bottom:10px;">⭐ Bảng Xếp Hạng Uy Tín Các Bộ Phận Chuyên Trách</div>
+    <div id="adminStaffRatings" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;"></div>
+  </div>
+
+  <div class="filter-panel">
+    <input type="text" id="filterKeyword" placeholder="🔍 Tìm theo mã (#TK..), số phòng (P.302..), họ tên hoặc sự cố..." oninput="renderAdminDashboard()">
+    <select id="filterCategory" onchange="renderAdminDashboard()">
+      <option value="all">Tất cả danh mục sự cố</option>
+      <option value="Sự cố Điện / Nước">Sự cố Điện / Nước</option>
+      <option value="Hỏng hóc thiết bị căn hộ">Hỏng hóc thiết bị căn hộ</option>
+      <option value="Cơ sở hạ tầng &amp; Tiện ích">Cơ sở hạ tầng &amp; Tiện ích</option>
+      <option value="Hợp đồng, Phí dịch vụ &amp; Tiền cọc">Hợp đồng, Phí dịch vụ &amp; Tiền cọc</option>
+      <option value="An ninh &amp; Trật tự công cộng">An ninh &amp; Trật tự công cộng</option>
+    </select>
+    <select id="filterStatus" onchange="renderAdminDashboard()">
+      <option value="all">Tất cả trạng thái</option>
+      <option value="Pending">Chờ xử lý (Pending)</option>
+      <option value="In_Progress">Đang xử lý (In_Progress)</option>
+      <option value="Resolved">Đã hoàn thành (Resolved)</option>
+      <option value="Closed">Đã đóng phiếu (Closed)</option>
+    </select>
+    <button class="btn-reset" onclick="resetFilters()">↺ Làm mới lọc</button>
+  </div>
+
+  <div class="ticket-list" id="adminTicketsContainer"></div>
+</div>
+
+<div class="chat-widget-btn" onclick="toggleMiniChat()">
+  <span class="widget-badge" id="totalAdminUnreadBadge" style="display: none;">0</span>
+  <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/></svg>
+</div>
+
+<div class="mini-chat-popup" id="miniChatPopup">
+  <div class="mini-chat-header">
+    <div style="display: flex; align-items: center;">
+      <span class="back-btn" id="backToListBtn" style="display: none;" onclick="showChatList()">←</span>
+      <span id="miniChatTitle">Hộp thư hỗ trợ cư dân</span>
+    </div>
+    <span class="mini-chat-close" onclick="toggleMiniChat()">✕</span>
+  </div>
+
+  <div class="user-list-vertical" id="chatListVertical"></div>
+
+  <div class="chat-view" id="chatView">
+    <div class="chat-messages-container" id="chatMessagesBox"></div>
+    <div class="chat-input-bar">
+      <input type="text" id="miniChatInput" placeholder="Nhắn phản hồi đến cư dân..." onkeydown="if(event.key==='Enter') sendAdminMessage()">
+      <button onclick="sendAdminMessage()">Gửi tin</button>
+    </div>
+  </div>
+</div>
+
+<script src="src/constants.js"></script>
+<script src="src/sanitizer.js"></script>
+<script src="src/validation.js"></script>
+<script src="src/ticketService.js"></script>
+<script src="src/filterService.js"></script>
+<script src="src/dashboardService.js"></script>
+<script src="src/syncService.js"></script>
+<script src="src/authService.js"></script>
+<script>
+  const { constants, sanitizer, ticketService, filterService, dashboardService, syncService, authService } = window.HomeRent;
+  const { escapeHtml } = sanitizer;
+
+  const auth = authService.createAuthManager();
+  const guard = auth.checkPageAccess('admin.html');
+  if (!guard.allowed) {
+    const target = guard.code === 'FORBIDDEN'
+      ? `index.html?denied=admin.html&role=${encodeURIComponent(guard.user.role)}`
+      : 'index.html?required=admin.html';
+    window.location.replace(target);
+  }
+  function handleLogout() {
+    auth.logout();
+    window.location.href = 'index.html';
+  }
+
+  let selectedTicketId = null;
+  let isMiniChatOpen = false;
+
+  const store = syncService.createSyncStore({
+    onUpdate: () => refreshAllViews(),
+  });
+
+  function getStatusBadge(st) {
+    const label = constants.STATUS_LABELS[st] || st;
+    const cls = `status-${String(st || '').toLowerCase()}`;
+    return `<span class="status-pill ${escapeHtml(cls)}">${escapeHtml(label)}</span>`;
+  }
+
+  function renderAdminDashboard() {
+    const container = document.getElementById('adminTicketsContainer');
+    container.innerHTML = '';
+
+    const keyword = document.getElementById('filterKeyword').value;
+    const category = document.getElementById('filterCategory').value;
+    const status = document.getElementById('filterStatus').value;
+
+    const allTickets = store.loadTickets();
+    const metrics = dashboardService.calculateDashboardMetrics(allTickets);
+
+    document.getElementById('metricTotal').innerText = metrics.total;
+    document.getElementById('metricRate').innerText = `Tỷ lệ hoàn tất: ${metrics.completionRate}%`;
+    document.getElementById('metricPending').innerText = metrics.pending;
+    document.getElementById('metricProg').innerText = metrics.inProgress;
+    document.getElementById('metricDone').innerText = metrics.completed;
+    document.getElementById('metricClosedDesc').innerText = `Resolved: ${metrics.resolved} • Closed: ${metrics.closed}`;
+    document.getElementById('metricRating').innerText = metrics.ratedCount > 0 ? `${metrics.averageRating} ★` : '—';
+    document.getElementById('metricRatedCount').innerText = `${metrics.ratedCount} lượt đánh giá`;
+
+    const staffRatings = dashboardService.calculateStaffRatings(allTickets);
+    const repBox = document.getElementById('adminStaffRatings');
+    if (repBox) {
+      repBox.innerHTML = staffRatings.map((s) => `
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px;">
+          <div style="font-weight:700; font-size:12.5px; color:#0f172a;">${escapeHtml(s.staffName)}</div>
+          <div style="font-size:12.5px; color:#ca8a04; font-weight:700; margin-top:3px;">
+            ${s.ratedCount > 0 ? `${'★'.repeat(Math.round(s.averageRating))} ${s.averageRating}/5 (${s.ratedCount} lượt)` : 'Chưa có đánh giá'}
+          </div>
+          <div style="font-size:11px; color:#64748b; margin-top:2px;">Hoàn tất: ${s.completedTickets}/${s.totalTickets} phiếu</div>
+        </div>
+      `).join('');
+    }
+
+    const totalUnread = dashboardService.getTotalUnreadForRole(allTickets, 'admin');
+    const badge = document.getElementById('totalAdminUnreadBadge');
+    badge.innerText = totalUnread;
+    badge.style.display = totalUnread > 0 ? 'flex' : 'none';
+
+    const filtered = filterService.filterTickets(allTickets, { keyword, category, status });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 48px; background: #fff; border-radius: 12px; border: 1px solid var(--border); color: var(--text-muted); font-size: 14px;">
+          Không tìm thấy khiếu nại nào phù hợp với điều kiện tìm kiếm.
+        </div>
+      `;
+      return;
+    }
+
+    filtered.forEach((t) => {
+      const isUnread = (t.unreadManager || 0) > 0;
+      const staffOptions = constants.STAFF_LIST.map((staff) => (
+        `<option value="${escapeHtml(staff)}" ${t.assignedStaff === staff ? 'selected' : ''}>${escapeHtml(staff)}</option>`
+      )).join('');
+
+      const urgentTag = t.priority === 'Urgent'
+        ? '<span style="display:inline-block; background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; margin-right:6px;">🚨 KHẨN CẤP 24/7</span>'
+        : '';
+
+      const card = document.createElement('div');
+      card.className = `admin-ticket-card ${isUnread ? 'unread-border' : ''}`;
+      card.innerHTML = `
+        ${isUnread ? `<span class="card-badge-unread">● ${Number(t.unreadManager)} tin nhắn mới</span>` : ''}
+        <div class="ticket-top">
+          <span class="ticket-title">${urgentTag}#TK${t.id} - ${escapeHtml(t.title)}</span>
+          ${getStatusBadge(t.status)}
+        </div>
+        <div class="ticket-meta">
+          Phòng: <strong>${escapeHtml(t.room)}</strong> |
+          Cư dân: <strong>${escapeHtml(t.sender)}</strong> |
+          Phân loại: <strong>${escapeHtml(t.category)}</strong>
+          ${t.feedback ? `| Đánh giá: <strong style="color:#d97706;">${t.feedback.rating}/5 ★</strong>` : ''}
+        </div>
+        <div class="ticket-desc">${escapeHtml(t.desc)}</div>
+        <div class="ticket-actions-bar">
+          <button class="btn-chat-trigger" onclick="openChatDetail(${t.id})">
+            💬 Mở chat hội thoại (${(t.chats || []).length} tin)
+          </button>
+
+          <div class="admin-controls">
+            <label style="font-size: 12px; font-weight: bold; color: var(--text-muted);">Trạng thái:</label>
+            <select id="sel_st_${t.id}">
+              <option value="Pending" ${t.status === 'Pending' ? 'selected' : ''}>Chờ xử lý</option>
+              <option value="In_Progress" ${t.status === 'In_Progress' ? 'selected' : ''}>Đang xử lý</option>
+              <option value="Resolved" ${t.status === 'Resolved' ? 'selected' : ''}>Đã hoàn thành</option>
+              <option value="Closed" ${t.status === 'Closed' ? 'selected' : ''}>Đã đóng phiếu</option>
+            </select>
+
+            <label style="font-size: 12px; font-weight: bold; color: var(--text-muted);">Gán phụ trách:</label>
+            <select id="sel_staff_${t.id}">
+              <option value="">-- Chưa phân công --</option>
+              ${staffOptions}
+            </select>
+
+            <button class="btn-save-status" onclick="updateTicketMeta(${t.id})">Lưu thay đổi</button>
+            <button class="btn-del-ticket" onclick="handleDeleteTicket(${t.id})">Xóa</button>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function updateTicketMeta(id) {
+    const newStatus = document.getElementById(`sel_st_${id}`).value;
+    const newStaff = document.getElementById(`sel_staff_${id}`).value;
+    const res = ticketService.adminUpdateTicket(store.loadTickets(), id, {
+      status: newStatus,
+      assignedStaff: newStaff || null,
+    });
+    if (!res.success) {
+      alert(res.error);
+      return;
+    }
+    store.saveTickets(res.tickets);
+    alert(`Đã cập nhật trạng thái phiếu #TK${id} thành công!`);
+    renderAdminDashboard();
+  }
+
+  function handleDeleteTicket(id) {
+    if (!confirm(`Bạn có chắc chắn muốn xóa vĩnh viễn phiếu khiếu nại #TK${id}?`)) return;
+    const res = ticketService.deleteTicket(store.loadTickets(), id);
+    if (!res.success) {
+      alert(res.error);
+      return;
+    }
+    store.saveTickets(res.tickets);
+    renderAdminDashboard();
+  }
+
+  function resetFilters() {
+    document.getElementById('filterKeyword').value = '';
+    document.getElementById('filterCategory').value = 'all';
+    document.getElementById('filterStatus').value = 'all';
+    renderAdminDashboard();
+  }
+
+  function handleResetDemoData() {
+    if (!confirm('Khôi phục toàn bộ dữ liệu về 5 phiếu mẫu chuẩn (đồng bộ cả localStorage & Cloud)?')) return;
+    store.resetToSeed();
+    alert('Đã khôi phục dữ liệu mẫu chuẩn thành công!');
+    renderAdminDashboard();
+  }
+
+  function toggleMiniChat() {
+    isMiniChatOpen = !isMiniChatOpen;
+    document.getElementById('miniChatPopup').style.display = isMiniChatOpen ? 'flex' : 'none';
+    if (isMiniChatOpen) showChatList();
+  }
+
+  function showChatList() {
+    document.getElementById('chatListVertical').style.display = 'flex';
+    document.getElementById('chatView').style.display = 'none';
+    document.getElementById('backToListBtn').style.display = 'none';
+    document.getElementById('miniChatTitle').innerText = 'Hộp thư hỗ trợ cư dân';
+
+    const container = document.getElementById('chatListVertical');
+    container.innerHTML = '';
+    const tickets = store.loadTickets();
+
+    tickets.forEach((t) => {
+      const isUnread = (t.unreadManager || 0) > 0;
+      const lastMsg = t.chats && t.chats.length > 0 ? t.chats[t.chats.length - 1].text : t.desc;
+
+      const row = document.createElement('div');
+      row.className = 'user-row';
+      row.onclick = () => openChatDetail(t.id);
+      row.innerHTML = `
+        <div class="avatar-wrap">
+          <div class="avatar-img">${escapeHtml(t.room)}</div>
+          <span class="online-dot"></span>
+        </div>
+        <div class="user-info">
+          <div class="user-name-row">
+            <span class="user-name">${escapeHtml(t.room)} - ${escapeHtml(t.sender)} (#TK${t.id})</span>
+            ${isUnread ? `<span style="background: var(--danger); color: #fff; font-size: 10px; font-weight: bold; padding: 1px 6px; border-radius: 10px;">${Number(t.unreadManager)}</span>` : ''}
+          </div>
+          <div class="msg-preview">${escapeHtml(lastMsg)}</div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  function openChatDetail(id) {
+    selectedTicketId = id;
+    if (!isMiniChatOpen) {
+      isMiniChatOpen = true;
+      document.getElementById('miniChatPopup').style.display = 'flex';
+    }
+
+    const res = ticketService.markTicketAsRead(store.loadTickets(), id, 'manager');
+    if (!res.success) return;
+    store.saveTickets(res.tickets);
+
+    document.getElementById('chatListVertical').style.display = 'none';
+    document.getElementById('chatView').style.display = 'flex';
+    document.getElementById('backToListBtn').style.display = 'inline-block';
+    document.getElementById('miniChatTitle').innerText = `${res.ticket.room} - ${res.ticket.title}`;
+
+    renderMessages(res.ticket);
+    renderAdminDashboard();
+  }
+
+  function renderMessages(ticket) {
+    const box = document.getElementById('chatMessagesBox');
+    box.innerHTML = '';
+
+    (ticket.chats || []).forEach((c) => {
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${c.sender === 'renter' ? 'renter' : 'manager'}`;
+      bubble.innerHTML = `
+        <div class="chat-sender">${escapeHtml(c.name)}</div>
+        ${escapeHtml(c.text)}
+      `;
+      box.appendChild(bubble);
+    });
+
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendAdminMessage() {
+    const input = document.getElementById('miniChatInput');
+    if (!selectedTicketId) return;
+
+    const res = ticketService.addChatMessage(store.loadTickets(), selectedTicketId, {
+      senderRole: 'manager',
+      senderName: 'Ban Quản Lý (Admin)',
+      text: input.value,
+    });
+    if (!res.success) {
+      alert(res.error);
+      return;
+    }
+
+    store.saveTickets(res.tickets);
+    input.value = '';
+    renderMessages(res.ticket);
+    renderAdminDashboard();
+  }
+
+  function refreshAllViews() {
+    renderAdminDashboard();
+    if (isMiniChatOpen) {
+      if (document.getElementById('chatView').style.display === 'flex' && selectedTicketId) {
+        const cur = ticketService.getTicketById(store.loadTickets(), selectedTicketId);
+        if (cur) renderMessages(cur);
+      } else {
+        showChatList();
+      }
+    }
+  }
+
+  window.addEventListener('storage', refreshAllViews);
+
+  renderAdminDashboard();
+  store.pullFromCloud();
+  setInterval(() => store.pullFromCloud(), 1500);
+</script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeRent - Quản Lý Tòa Nhà (Manager Operations)</title>
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 20px 16px; line-height: 1.5; padding-bottom: 100px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      background: var(--card-bg);
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 1px solid var(--border);
+    }
+    h1 { font-size: 18px; color: var(--primary); }
+    .nav-back { font-size: 12px; color: var(--primary); text-decoration: none; font-weight: 600; display: inline-block; margin-bottom: 4px; }
+    .nav-back:hover { text-decoration: underline; }
+    .manager-pill {
+      background: #fef3c7;
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid #fde68a;
+    }
+
+    .card { background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border); padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; min-width: 820px; }
+    th, td { padding: 12px 12px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+
+    select { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px; outline: none; background: #fff; }
+    button { padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; }
+    .btn-assign { background: var(--primary); color: #fff; }
+    .btn-assign:hover { background: var(--primary-dark); }
+    .btn-close { background: #0f172a; color: #fff; margin-left: 4px; }
+    .btn-close:hover { background: #334155; }
+    .btn-chat { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; margin-left: 4px; }
+    .btn-chat:hover { background: #e2e8f0; }
+
+    .chat-widget-btn {
+      position: fixed; bottom: 24px; right: 24px; width: 58px; height: 58px; border-radius: 50%;
+      background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25); cursor: pointer; z-index: 999;
+    }
+    .chat-widget-btn svg { width: 28px; height: 28px; fill: white; }
+    .widget-badge {
+      position: absolute; top: -3px; right: -3px; background: var(--danger); color: white; font-size: 11px;
+      font-weight: bold; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; border: 2px solid #fff;
+    }
+
+    .mini-chat-popup {
+      position: fixed; bottom: 92px; right: 24px; width: 370px; height: 530px; background: #111827; color: #f3f4f6;
+      border-radius: 16px; box-shadow: 0 12px 28px rgba(0,0,0,0.35); border: 1px solid #374151; z-index: 1000;
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .mini-chat-header { background: #1f2937; padding: 14px 16px; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #374151; }
+    .user-list-vertical { flex: 1; overflow-y: auto; padding: 6px 0; display: flex; flex-direction: column; }
+    .user-row { display: flex; align-items: center; padding: 12px 16px; cursor: pointer; gap: 12px; border-bottom: 1px solid rgba(55, 65, 81, 0.4); }
+    .user-row:hover { background: #1f2937; }
+    .avatar-img { width: 42px; height: 42px; border-radius: 50%; background: #374151; color: #fbbf24; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; }
+    .user-info { flex: 1; min-width: 0; }
+    .user-name { font-size: 13.5px; font-weight: 600; color: #f9fafb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msg-preview { font-size: 12px; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .chat-view { flex: 1; display: none; flex-direction: column; height: 100%; }
+    .chat-messages-container { flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #111827; }
+    .chat-bubble { max-width: 82%; padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; word-break: break-word; }
+    .chat-bubble.manager { align-self: flex-end; background: #d97706; color: #ffffff; }
+    .chat-bubble.renter { align-self: flex-start; background: #1f2937; color: #f3f4f6; border: 1px solid #374151; }
+    .chat-sender { font-size: 10px; font-weight: bold; opacity: 0.75; margin-bottom: 2px; }
+    .chat-input-bar { padding: 10px 14px; border-top: 1px solid #374151; background: #1f2937; display: flex; gap: 8px; }
+    .chat-input-bar input { flex: 1; padding: 8px 12px; border: 1px solid #4b5563; border-radius: 8px; font-size: 13px; background: #111827; color: #fff; outline: none; }
+    .chat-input-bar button { background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <a href="index.html" class="nav-back">← Đổi vai trò / Trang đăng nhập</a>
+      <button type="button" onclick="handleLogout()" style="margin-left:10px; padding:3px 10px; font-size:11.5px; background:#fee2e2; color:#b91c1c; border:1px solid #fecaca; border-radius:6px;">Đăng xuất</button>
+      <h1>📋 HomeRent - Quản Lý Tòa Nhà (Manager Operations)</h1>
+      <p style="font-size: 12.5px; color: var(--text-muted);">Phân công nhân sự bảo trì, theo dõi lịch hẹn &amp; duyệt đóng phiếu sau nghiệm thu</p>
+    </div>
+    <span class="manager-pill">Quyền: Điều Phối Tòa Nhà</span>
+  </header>
+
+  <div class="card" style="margin-bottom:16px; padding:14px 18px;">
+    <div style="font-size:13px; font-weight:700; color:#334155; margin-bottom:10px;">⭐ Độ Uy Tín Các Bộ Phận Chuyên Trách (Xếp hạng theo sao đánh giá từ cư dân)</div>
+    <div id="managerStaffRatings" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3>Danh Sách Yêu Cầu Cần Điều Phối &amp; Phân Công Bộ Phận</h3>
+      <span style="font-size:12px; color:var(--text-muted);">* Sự cố An ninh 24/7 tự động chuyển thẳng tới Ban An Ninh (không chờ duyệt)</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Mã</th>
+          <th>Phòng &amp; Cư dân</th>
+          <th>Sự cố</th>
+          <th>Trạng thái</th>
+          <th>Lịch sửa đã hẹn</th>
+          <th>Bộ phận / Tổ phụ trách</th>
+          <th>Hành động</th>
+        </tr>
+      </thead>
+      <tbody id="managerTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="chat-widget-btn" onclick="toggleMiniChat()">
+  <span class="widget-badge" id="totalManagerUnreadBadge" style="display: none;">0</span>
+  <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/></svg>
+</div>
+
+<div class="mini-chat-popup" id="miniChatPopup">
+  <div class="mini-chat-header">
+    <div style="display: flex; align-items: center;">
+      <span style="display: none; cursor: pointer; margin-right: 8px;" id="backToListBtn" onclick="showChatList()">←</span>
+      <span id="miniChatTitle">Trao đổi Điều phối</span>
+    </div>
+    <span style="cursor: pointer; color: #9ca3af;" onclick="toggleMiniChat()">✕</span>
+  </div>
+
+  <div class="user-list-vertical" id="chatListVertical"></div>
+
+  <div class="chat-view" id="chatView">
+    <div class="chat-messages-container" id="chatMessagesBox"></div>
+    <div class="chat-input-bar">
+      <input type="text" id="miniChatInput" placeholder="Nhắn chỉ đạo hoặc phản hồi..." onkeydown="if(event.key==='Enter') sendManagerMessage()">
+      <button onclick="sendManagerMessage()">Gửi</button>
+    </div>
+  </div>
+</div>
+
+<script src="src/constants.js"></script>
+<script src="src/sanitizer.js"></script>
+<script src="src/validation.js"></script>
+<script src="src/ticketService.js"></script>
+<script src="src/filterService.js"></script>
+<script src="src/dashboardService.js"></script>
+<script src="src/syncService.js"></script>
+<script src="src/authService.js"></script>
+<script>
+  const { constants, sanitizer, ticketService, dashboardService, syncService, authService } = window.HomeRent;
+  const { escapeHtml } = sanitizer;
+
+  const auth = authService.createAuthManager();
+  const guard = auth.checkPageAccess('manager.html');
+  if (!guard.allowed) {
+    const target = guard.code === 'FORBIDDEN'
+      ? `index.html?denied=manager.html&role=${encodeURIComponent(guard.user.role)}`
+      : 'index.html?required=manager.html';
+    window.location.replace(target);
+  }
+  function handleLogout() {
+    auth.logout();
+    window.location.href = 'index.html';
+  }
+
+  let selectedTicketId = null;
+  let isMiniChatOpen = false;
+
+  const store = syncService.createSyncStore({
+    onUpdate: () => refreshAllViews(),
+  });
+
+  function renderManagerTable() {
+    const list = store.loadTickets();
+    const tb = document.getElementById('managerTableBody');
+    tb.innerHTML = '';
+
+    const totalUnread = dashboardService.getTotalUnreadForRole(list, 'manager');
+    const badge = document.getElementById('totalManagerUnreadBadge');
+    badge.innerText = totalUnread;
+    badge.style.display = totalUnread > 0 ? 'flex' : 'none';
+
+    const staffRatings = dashboardService.calculateStaffRatings(list);
+    const ratingMap = new Map(staffRatings.map((s) => [s.staffName, s]));
+    const repContainer = document.getElementById('managerStaffRatings');
+    if (repContainer) {
+      repContainer.innerHTML = staffRatings.map((s) => `
+        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 12px;">
+          <div style="font-weight:700; font-size:12.5px; color:#0f172a;">${escapeHtml(s.staffName)}</div>
+          <div style="font-size:12px; color:#b45309; font-weight:700; margin-top:3px;">
+            ${s.ratedCount > 0 ? `${'★'.repeat(Math.round(s.averageRating))} ${s.averageRating}/5 (${s.ratedCount} đánh giá)` : 'Chưa có đánh giá'}
+          </div>
+          <div style="font-size:11px; color:#64748b; margin-top:2px;">Hoàn tất: ${s.completedTickets}/${s.totalTickets} phiếu</div>
+        </div>
+      `).join('');
+    }
+
+    if (!list.length) {
+      tb.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">Chưa có dữ liệu khiếu nại.</td></tr>';
+      return;
+    }
+
+    list.forEach((t) => {
+      const isClosed = t.status === constants.TICKET_STATUS.CLOSED;
+      const canClose = t.status === constants.TICKET_STATUS.RESOLVED;
+      const statusColor = t.status === 'Pending'
+        ? '#d97706'
+        : t.status === 'Closed'
+          ? '#475569'
+          : '#059669';
+
+      const staffOptions = constants.STAFF_LIST.map((staff) => {
+        const sr = ratingMap.get(staff);
+        const starTag = sr && sr.ratedCount > 0 ? ` [★ ${sr.averageRating}/5]` : '';
+        return `<option value="${escapeHtml(staff)}" ${t.assignedStaff === staff ? 'selected' : ''}>${escapeHtml(staff + starTag)}</option>`;
+      }).join('');
+
+      const urgentTag = t.priority === 'Urgent'
+        ? '<div style="margin-top:3px;"><span style="display:inline-block; background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px;">🚨 KHẨN 24/7 • Tự động chuyển Bảo vệ</span></div>'
+        : '';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><b>#TK${t.id}</b></td>
+        <td><b>${escapeHtml(t.room)}</b><br><span style="font-size:11.5px; color:#64748b;">${escapeHtml(t.sender)}</span></td>
+        <td>
+          <b>${escapeHtml(t.title)}</b><br>
+          <span style="font-size:11.5px; color:#64748b;">${escapeHtml(t.category)}</span>
+          ${urgentTag}
+          ${t.feedback ? `<div style="font-size:11.5px; color:#d97706; font-weight:600;">★ ${t.feedback.rating}/5</div>` : ''}
+        </td>
+        <td><span style="font-weight:700; color:${statusColor};">${escapeHtml(constants.STATUS_LABELS[t.status] || t.status)}</span></td>
+        <td><span style="font-size:12px; color:#475569;">${t.scheduledTime ? escapeHtml(t.scheduledTime.replace('T', ' ')) : 'Chưa xếp'}</span></td>
+        <td>
+          <select id="staff_assign_${t.id}" ${isClosed ? 'disabled' : ''}>
+            <option value="">-- Chưa phân công --</option>
+            ${staffOptions}
+          </select>
+        </td>
+        <td style="white-space:nowrap;">
+          <button class="btn-assign" onclick="handleAssignStaff(${t.id})" ${isClosed ? 'disabled' : ''}>Lưu Gán</button>
+          ${canClose ? `<button class="btn-close" onclick="handleCloseTicket(${t.id})">Đóng phiếu</button>` : ''}
+          <button class="btn-chat" onclick="openChatDetail(${t.id})">Chat</button>
+        </td>
+      `;
+      tb.appendChild(tr);
+    });
+  }
+
+  function handleAssignStaff(id) {
+    const staffVal = document.getElementById(`staff_assign_${id}`).value;
+    const res = ticketService.assignStaff(store.loadTickets(), id, staffVal);
+    if (!res.success) {
+      alert(res.error);
+      return;
+    }
+    store.saveTickets(res.tickets);
+    alert(`Đã phân công vé #TK${id} cho ${res.ticket.assignedStaff}!`);
+    renderManagerTable();
+  }
+
+  function handleCloseTicket(id) {
+    if (!confirm(`Xác nhận duyệt đóng phiếu #TK${id}?`)) return;
+    const res = ticketService.closeTicket(store.loadTickets(), id, 'Quản Lý Tòa Nhà');
+    if (!res.success) {
+      alert(res.error);
+      return;
+    }
+    store.saveTickets(res.tickets);
+    alert(`Đã duyệt đóng phiếu #TK${id} thành công!`);
+    renderManagerTable();
+  }
+
+  function toggleMiniChat() {
+    isMiniChatOpen = !isMiniChatOpen;
+    document.getElementById('miniChatPopup').style.display = isMiniChatOpen ? 'flex' : 'none';
+    if (isMiniChatOpen) showChatList();
+  }
+
+  function showChatList() {
+    document.getElementById('chatListVertical').style.display = 'flex';
+    document.getElementById('chatView').style.display = 'none';
+    document.getElementById('backToListBtn').style.display = 'none';
+    document.getElementById('miniChatTitle').innerText = 'Trao đổi Điều phối';
+
+    const container = document.getElementById('chatListVertical');
+    container.innerHTML = '';
+    const list = store.loadTickets();
+
+    list.forEach((t) => {
+      const lastMsg = t.chats && t.chats.length > 0 ? t.chats[t.chats.length - 1].text : t.desc;
+      const row = document.createElement('div');
+      row.className = 'user-row';
+      row.onclick = () => openChatDetail(t.id);
+      row.innerHTML = `
+        <div class="avatar-img">${escapeHtml(t.room)}</div>
+        <div class="user-info">
+          <div style="display:flex; justify-content:space-between;">
+            <span class="user-name">${escapeHtml(t.room)} - ${escapeHtml(t.title)}</span>
+            ${(t.unreadManager || 0) > 0 ? `<span style="background:var(--danger); color:#fff; font-size:10px; padding:1px 6px; border-radius:10px;">${Number(t.unreadManager)}</span>` : ''}
+          </div>
+          <div class="msg-preview">${escapeHtml(lastMsg)}</div>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  function openChatDetail(id) {
+    selectedTicketId = id;
+    if (!isMiniChatOpen) {
+      isMiniChatOpen = true;
+      document.getElementById('miniChatPopup').style.display = 'flex';
+    }
+
+    const res = ticketService.markTicketAsRead(store.loadTickets(), id, 'manager');
+    if (!res.success) return;
+    store.saveTickets(res.tickets);
+
+    document.getElementById('chatListVertical').style.display = 'none';
+    document.getElementById('chatView').style.display = 'flex';
+    document.getElementById('backToListBtn').style.display = 'inline-block';
+    document.getElementById('miniChatTitle').innerText = `${res.ticket.room} - ${res.ticket.title}`;
+
+    renderMessages(res.ticket);
+    renderManagerTable();
+  }
+
+  function renderMessages(t) {
+    const box = document.getElementById('chatMessagesBox');
+    box.innerHTML = '';
+    (t.chats || []).forEach((c) => {
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${c.sender === 'renter' ? 'renter' : 'manager'}`;
+      bubble.innerHTML = `<div class="chat-sender">${escapeHtml(c.name)}</div>${escapeHtml(c.text)}`;
+      box.appendChild(bubble);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendManagerMessage() {
+    const input = document.getElementById('miniChatInput');
+    if (!selectedTicketId) return;
+
+    const res = ticketService.addChatMessage(store.loadTickets(), selectedTicketId, {
+      senderRole: 'manager',
+      senderName: 'Quản Lý Tòa Nhà',
+      text: input.value,
+    });
+    if (!res.success) {
+      alert(res.error);
+      return;
+    }
+
+    store.saveTickets(res.tickets);
+    input.value = '';
+    renderMessages(res.ticket);
+    renderManagerTable();
+  }
+
+  function refreshAllViews() {
+    renderManagerTable();
+    if (isMiniChatOpen && selectedTicketId) {
+      const cur = ticketService.getTicketById(store.loadTickets(), selectedTicketId);
+      if (cur) renderMessages(cur);
+    }
+  }
+
+  window.addEventListener('storage', refreshAllViews);
+
+  renderManagerTable();
+  store.pullFromCloud();
+  setInterval(() => store.pullFromCloud(), 1500);
+</script>
+</body>
+</html>
