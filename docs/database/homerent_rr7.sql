@@ -9,7 +9,6 @@ CREATE DATABASE IF NOT EXISTS homerent_rr7
   COLLATE utf8mb4_unicode_ci;
 USE homerent_rr7;
 
--- Lưu ý: Script khởi tạo lại toàn bộ bảng và dữ liệu mẫu; không chạy trên CSDL đang có dữ liệu cần giữ.
 DROP TABLE IF EXISTS TicketFeedback;
 DROP TABLE IF EXISTS TicketResponses;
 DROP TABLE IF EXISTS SupportTickets;

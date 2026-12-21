@@ -1,0 +1,22 @@
+# Dependencies & Build
+node_modules/
+coverage/
+data/
+
+# Local Node binaries (never commit runtime binaries)
+node.exe
+npm
+npm.cmd
+npm.ps1
+npx
+npx.cmd
+npx.ps1
+nodevars.bat
+install_tools.bat
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

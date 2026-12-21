@@ -71,3 +71,10 @@
   - **Trả lời:** Toàn bộ hướng dẫn cài đặt & lệnh chạy (`npm install`, `npm run test:coverage`, `npm start`) đã ghi rõ từng bước trong `RELEASE_NOTES.md` và `README.md`.
 
 ---
+
+## PHẦN C — NẾU CÔ YÊU CẦU "THỬ SỬA CODE CHO TEST FAIL RỒI SỬA LẠI"
+
+Ví dụ cô yêu cầu kiểm chứng Unit Test là thật (không phải test giả):
+1. Mở `src/ticketService.js`, tạm comment dòng `if (duplicate) { ... }` (khoảng dòng 130) hoặc đổi `LIMITS.RATING_MAX` từ `5` thành `4` trong `src/constants.js`.
+2. Chạy `npm test` → Jest lập tức báo **FAIL ĐỎ** chính xác ở `UT-TKT-05b` (hoặc `UT-VAL-14`).
+3. Hoàn tác (`Ctrl + Z`), lưu lại và chạy `npm test` → **PASS XANH 100%** trở lại.

@@ -67,8 +67,8 @@ npm -v
 ### 3.2. Bước 1 — Tải mã nguồn & Cài đặt thư viện
 ```bash
 # Clone repository từ GitHub
-git clone <LINK_GITHUB_REPO_CUA_NHOM>
-cd <TEN_THU_MUC_REPO>
+git clone https://github.com/XuanKhanh2811/do_an_cuoi_ki_CNPM_nhom_2.git
+cd do_an_cuoi_ki_CNPM_nhom_2
 
 # Cài đặt Jest (thư viện phục vụ chạy Unit Test)
 npm install
